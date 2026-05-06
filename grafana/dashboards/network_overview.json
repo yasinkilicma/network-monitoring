@@ -1,0 +1,173 @@
+{
+  "__inputs": [],
+  "__requires": [],
+  "title": "Network Overview",
+  "uid": "network-overview",
+  "version": 1,
+  "tags": ["network", "monitoring", "datacenter"],
+  "schemaVersion": 38,
+  "timezone": "browser",
+  "editable": true,
+  "refresh": "60s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Network Device Availability",
+      "type": "stat",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 4},
+      "targets": [
+        {
+          "expr": "count(up{job=\"snmp\"} == 1)",
+          "legendFormat": "Online"
+        },
+        {
+          "expr": "count(up{job=\"snmp\"} == 0)",
+          "legendFormat": "Offline"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"]
+        },
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Interface Bandwidth Usage (Top 5)",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 4, "w": 24, "h": 8},
+      "targets": [
+        {
+          "expr": "topk(5, rate(ifHCInOctets{instance=~\"192.168.*\"}[5m]) * 8)",
+          "legendFormat": "{{instance}} - {{ifName}} - In"
+        },
+        {
+          "expr": "topk(5, rate(ifHCOutOctets{instance=~\"192.168.*\"}[5m]) * 8)",
+          "legendFormat": "{{instance}} - {{ifName}} - Out"
+        }
+      ],
+      "options": {
+        "legend": {"show": true, "placement": "bottom"},
+        "tooltip": {"mode": "multi"}
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "thresholds": {"mode": "absolute", "steps": [{"value": null, "color": "green"}]}
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "CPU Utilization by Device",
+      "type": "gauge",
+      "gridPos": {"x": 0, "y": 12, "w": 8, "h": 6},
+      "targets": [
+        {
+          "expr": "avg(hrProcessorLoad{job=\"snmp\"}) by (instance)",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "options": {
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"value": null, "color": "green"},
+              {"value": 70, "color": "yellow"},
+              {"value": 90, "color": "red"}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Interface Errors (Last 24h)",
+      "type": "heatmap",
+      "gridPos": {"x": 8, "y": 12, "w": 16, "h": 6},
+      "targets": [
+        {
+          "expr": "rate(ifInErrors{job=\"snmp\"}[5m])",
+          "legendFormat": "{{instance}} - {{ifName}}"
+        }
+      ],
+      "options": {
+        "calculate": false,
+        "yAxis": {"show": true}
+      }
+    },
+    {
+      "id": 5,
+      "title": "ICMP Latency (Ping)",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 18, "w": 12, "h": 6},
+      "targets": [
+        {
+          "expr": "probe_duration_seconds{job=\"blackbox\"}",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "options": {
+        "legend": {"show": true, "placement": "bottom"}
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"value": null, "color": "green"},
+              {"value": 0.1, "color": "yellow"},
+              {"value": 0.5, "color": "red"}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Memory Utilization",
+      "type": "bargauge",
+      "gridPos": {"x": 12, "y": 18, "w": 12, "h": 6},
+      "targets": [
+        {
+          "expr": "100 - (hrStorageFree{hrStorageType=\"hrStorageRam\"} / hrStorageSize{hrStorageType=\"hrStorageRam\"} * 100)",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"value": null, "color": "green"},
+              {"value": 80, "color": "yellow"},
+              {"value": 95, "color": "red"}
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

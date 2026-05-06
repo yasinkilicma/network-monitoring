@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zabbix_export>
+    <version>6.0</version>
+    <date>2025-01-01T00:00:00Z</date>
+    <template_groups>
+        <template_group>
+            <uuid>a1b2c3d4-e5f6-7890-abcd-ef1234567890</uuid>
+            <name>Templates/Network Devices</name>
+        </template_group>
+    </template_groups>
+    <templates>
+        <template>
+            <uuid>b2c3d4e5-f6a7-8901-bcde-f12345678901</uuid>
+            <template>Template Network Device Basic</template>
+            <name>Network Device Basic Monitoring</name>
+            <description>Basic SNMP monitoring template for network devices: CPU, memory, interfaces, uptime</description>
+            <groups>
+                <group>
+                    <name>Templates/Network Devices</name>
+                </group>
+            </groups>
+            <items>
+                <item>
+                    <uuid>c3d4e5f6-a7b8-9012-cdef-123456789012</uuid>
+                    <name>Device uptime</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>1.3.6.1.2.1.1.3.0</snmp_oid>
+                    <key>system.uptime</key>
+                    <delay>5m</delay>
+                    <value_type>FLOAT</value_type>
+                    <units>s</units>
+                    <description>System uptime in seconds</description>
+                    <preprocessing>
+                        <step>
+                            <type>MULTIPLIER</type>
+                            <parameters>
+                                <parameter>0.01</parameter>
+                            </parameters>
+                        </step>
+                    </preprocessing>
+                </item>
+                <item>
+                    <uuid>d4e5f6a7-b8c9-0123-defa-234567890123</uuid>
+                    <name>CPU utilization</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>1.3.6.1.2.1.25.3.3.1.2.1</snmp_oid>
+                    <key>system.cpu.util</key>
+                    <delay>1m</delay>
+                    <value_type>FLOAT</value_type>
+                    <units>%</units>
+                    <description>CPU utilization percentage</description>
+                </item>
+                <item>
+                    <uuid>e5f6a7b8-c9d0-1234-efab-345678901234</uuid>
+                    <name>Total memory</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>1.3.6.1.2.1.25.2.3.1.5.1</snmp_oid>
+                    <key>system.memory.total</key>
+                    <delay>5m</delay>
+                    <value_type>UNSIGNED</value_type>
+                    <units>B</units>
+                </item>
+                <item>
+                    <uuid>f6a7b8c9-d0e1-2345-fabc-456789012345</uuid>
+                    <name>Used memory</name>
+                    <type>SNMP_AGENT</type>
+                    <snmp_oid>1.3.6.1.2.1.25.2.3.1.6.1</snmp_oid>
+                    <key>system.memory.used</key>
+                    <delay>1m</delay>
+                    <value_type>UNSIGNED</value_type>
+                    <units>B</units>
+                </item>
+            </items>
+            <triggers>
+                <trigger>
+                    <uuid>a7b8c9d0-e1f2-3456-abcd-567890123456</uuid>
+                    <expression>{last()}&gt;90</expression>
+                    <name>High CPU utilization on {HOST.NAME}</name>
+                    <priority>HIGH</priority>
+                    <description>CPU utilization is above 90%</description>
+                </trigger>
+                <trigger>
+                    <uuid>b8c9d0e1-f2a3-4567-bcde-678901234567</uuid>
+                    <expression>{last()}&gt;90</expression>
+                    <name>High memory usage on {HOST.NAME}</name>
+                    <priority>AVERAGE</priority>
+                    <description>Memory usage is above 90%</description>
+                </trigger>
+            </triggers>
+            <macros>
+                <macro>
+                    <macro>{$SNMP_COMMUNITY}</macro>
+                    <value>public</value>
+                    <description>SNMP community string</description>
+                </macro>
+                <macro>
+                    <macro>{$CPU_CRIT}</macro>
+                    <value>90</value>
+                    <description>Critical CPU threshold</description>
+                </macro>
+                <macro>
+                    <macro>{$MEM_CRIT}</macro>
+                    <value>90</value>
+                    <description>Critical memory threshold</description>
+                </macro>
+            </macros>
+        </template>
+    </templates>
+</zabbix_export>

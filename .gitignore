@@ -1,0 +1,33 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Monitoring data
+*.pcap
+*.pcapng
+captures/
+data/
+
+# Logs
+*.log
+logs/
+
+# Grafana local
+grafana/data/
+grafana/plugins/
+
+# Secrets
+*.key
+*.pem
+.env
+
+# Virtual environments
+venv/
+.venv/
+env/

@@ -1,0 +1,72 @@
+# SNMP Exporter Configuration
+# Generated for network monitoring stack
+
+auths:
+  public_v2:
+    version: 2
+    community: public
+  monitor_v3:
+    version: 3
+    security_parameters:
+      user_name: monitor
+      authentication_protocol: SHA
+      authentication_pass: AuthPass123
+      privacy_protocol: AES
+      privacy_pass: PrivPass123
+
+modules:
+  # Standard IF-MIB interface monitoring
+  if_mib:
+    walk:
+      - 1.3.6.1.2.1.2        # interfaces
+      - 1.3.6.1.2.1.31.1.1   # ifXTable
+    lookups:
+      - source_indexes: [ifIndex]
+        lookup: 1.3.6.1.2.1.2.2.1.2  # ifDescr
+      - source_indexes: [ifIndex]
+        lookup: 1.3.6.1.2.1.31.1.1.1.1  # ifName
+    overrides:
+      ifInOctets:
+        ignore: false
+        type: counter
+      ifOutOctets:
+        ignore: false
+        type: counter
+      ifAdminStatus:
+        ignore: false
+        type: gauge
+      ifOperStatus:
+        ignore: false
+        type: gauge
+
+  # System information
+  system:
+    walk:
+      - 1.3.6.1.2.1.1        # system
+      - 1.3.6.1.2.1.25.1     # hrSystem
+      - 1.3.6.1.2.1.25.2     # hrStorage
+      - 1.3.6.1.2.1.25.3     # hrDevice
+    overrides:
+      hrSystemUptime:
+        ignore: false
+        type: gauge
+
+  # Cisco-specific monitoring
+  cisco:
+    walk:
+      - 1.3.6.1.4.1.9.9.48   # ciscoEnvMon
+      - 1.3.6.1.4.1.9.9.13   # ciscoMemoryPool
+      - 1.3.6.1.4.1.9.9.109  # ciscoProcess
+    overrides:
+      cpmProcessUtil5Min:
+        ignore: false
+        type: gauge
+      cpmProcessName:
+        ignore: false
+        type: string
+
+  # CPU and memory monitoring
+  host:
+    walk:
+      - 1.3.6.1.2.1.25.3.3   # hrProcessorTable
+      - 1.3.6.1.2.1.25.2.3   # hrStorageTable
