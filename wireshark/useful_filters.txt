@@ -1,0 +1,144 @@
+# Useful Wireshark Display Filters for Network Engineers
+# Apply in the filter bar at the top of the Wireshark window.
+
+# ============================================================
+# BASIC CONNECTIVITY
+# ============================================================
+
+# All traffic to/from a specific host
+ip.addr == 192.168.1.1
+
+# Traffic between two specific hosts
+ip.addr == 192.168.1.1 && ip.addr == 192.168.1.10
+
+# All ICMP (ping) traffic
+icmp
+
+# Ping to a specific host only
+icmp && ip.dst == 192.168.1.1
+
+
+# ============================================================
+# NETWORK PROTOCOLS
+# ============================================================
+
+# ARP traffic (useful for detecting ARP spoofing)
+arp
+
+# ARP requests only
+arp.opcode == 1
+
+# DNS queries and responses
+dns
+
+# DNS queries to a specific domain
+dns.qry.name contains "example.com"
+
+# DHCP traffic
+bootp
+
+# DHCP Discover (new device joining network)
+bootp.option.type == 53 && bootp.option.value == 01
+
+# NTP traffic
+ntp
+
+
+# ============================================================
+# SWITCHING & VLANS (Layer 2)
+# ============================================================
+
+# 802.1Q VLAN tagged frames
+vlan
+
+# Specific VLAN ID
+vlan.id == 10
+
+# Spanning Tree Protocol
+stp
+
+# LLDP frames
+lldp
+
+# CDP frames (Cisco Discovery Protocol)
+cdp
+
+
+# ============================================================
+# ROUTING PROTOCOLS
+# ============================================================
+
+# OSPF traffic
+ospf
+
+# BGP traffic
+tcp.port == 179
+
+# EIGRP (Cisco)
+eigrp
+
+
+# ============================================================
+# MANAGEMENT PROTOCOLS
+# ============================================================
+
+# SNMP (v1, v2c, v3)
+snmp
+
+# SNMP GET requests only
+snmp.data.get_request
+
+# SSH traffic
+tcp.port == 22
+
+# Telnet (should never appear in a hardened network)
+tcp.port == 23
+
+# Syslog
+udp.port == 514
+
+
+# ============================================================
+# SECURITY ANALYSIS
+# ============================================================
+
+# TCP SYN packets (potential port scan)
+tcp.flags.syn == 1 && tcp.flags.ack == 0
+
+# TCP RST flood (potential DoS)
+tcp.flags.reset == 1
+
+# Large ICMP packets (potential ICMP flood)
+icmp && frame.len > 100
+
+# Detect ARP spoofing (duplicate IPs)
+arp.duplicate-address-detected
+
+# HTTP traffic (should be HTTPS only in modern networks)
+http
+
+# TLS handshake issues
+tls.alert
+
+# Failed SSH auth attempts (RST after handshake)
+tcp.port == 22 && tcp.flags.reset == 1
+
+
+# ============================================================
+# PERFORMANCE TROUBLESHOOTING
+# ============================================================
+
+# TCP retransmissions
+tcp.analysis.retransmission
+
+# Duplicate ACKs (sign of packet loss)
+tcp.analysis.duplicate_ack
+
+# TCP zero window (receiver buffer full)
+tcp.analysis.zero_window
+
+# High latency TCP connections (>100ms)
+tcp.analysis.ack_rtt > 0.1
+
+# Fragmented packets
+ip.flags.mf == 1 || ip.frag_offset > 0

@@ -1,0 +1,45 @@
+# alert_rules.yml - Prometheus alerting rules for network monitoring
+
+groups:
+  - name: network_alerts
+    rules:
+
+      # Interface down alert
+      - alert: NetworkInterfaceDown
+        expr: ifOperStatus{job="snmp_network_devices"} == 2
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Network interface down on {{ $labels.instance }}"
+          description: "Interface {{ $labels.ifDescr }} on {{ $labels.instance }} has been down for 2 minutes."
+
+      # High interface error rate
+      - alert: HighInterfaceErrorRate
+        expr: rate(ifInErrors{job="snmp_network_devices"}[5m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate on {{ $labels.instance }}"
+          description: "Interface {{ $labels.ifDescr }} has {{ $value | humanize }} input errors/sec."
+
+      # High CPU on Linux servers
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance)(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU on {{ $labels.instance }}"
+          description: "CPU usage is {{ $value | humanizePercentage }} on {{ $labels.instance }}."
+
+      # Disk space alert
+      - alert: DiskSpaceLow
+        expr: (node_filesystem_avail_bytes / node_filesystem_size_bytes) * 100 < 15
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low disk space on {{ $labels.instance }}"
+          description: "Only {{ $value | humanizePercentage }} disk space remaining on {{ $labels.mountpoint }}."
